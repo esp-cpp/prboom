@@ -722,6 +722,8 @@ extern "C" {
   void P_ResetMapStarts(void);     // p_setup.c  : deathmatchstarts
   void G_ResetBodyQueue(void);     // g_game.c   : bodyque
   void P_ResetBrainTargets(void);  // p_enemy.c  : braintargets
+  void P_ResetActivePlats(void);   // p_plats.c  : activeplats (moving floors)
+  void P_ResetActiveCeilings(void);// p_ceilng.c : activeceilings (crushers, ...)
   void AM_ResetMarks(void);        // am_map.c   : markpoints
   // (DEH support is #if 0'd out in d_deh.c, so its buffers are never allocated
   //  and need no reset.)
@@ -753,6 +755,8 @@ void deinit_doom() {
     P_ResetMapStarts();
     G_ResetBodyQueue();
     P_ResetBrainTargets();
+    P_ResetActivePlats();
+    P_ResetActiveCeilings();
     AM_ResetMarks();
     // Close WAD file handles and free the libc-heap lumpinfo table (~72 KB),
     // neither of which Z_Close() touches -- otherwise they leak every launch.
