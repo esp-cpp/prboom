@@ -470,3 +470,8 @@ void P_RemoveAllActiveCeilings(void)
     activeceilings = next;
   }
 }
+
+// As P_ResetActivePlats (p_plats.c): the nodes went with Z_Close().
+void P_ResetActiveCeilings(void) {
+  activeceilings = NULL;
+}

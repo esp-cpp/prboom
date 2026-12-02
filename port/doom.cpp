@@ -1,3 +1,5 @@
+#include <esp_heap_caps.h>
+#include <sdkconfig.h>
 #include "doom.hpp"
 
 #include "box-emu.hpp"
@@ -451,6 +453,13 @@ extern "C" {
                     .stack_size_bytes = 2048,
                     .priority = 10,
                     .core_id = 1,
+#if CONFIG_IDF_TARGET_ESP32P4
+                    // PSRAM: the P4's internal heap also hands out the LP
+                    // SRAM once the HP SRAM is fragmented, and code runs
+                    // several times slower on a stack there (cached PSRAM is
+                    // as fast as the HP SRAM; on the S3 it is much slower)
+                    .stack_alloc_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT,
+#endif
                 }
             });
         // now start the task
@@ -713,6 +722,8 @@ extern "C" {
   void P_ResetMapStarts(void);     // p_setup.c  : deathmatchstarts
   void G_ResetBodyQueue(void);     // g_game.c   : bodyque
   void P_ResetBrainTargets(void);  // p_enemy.c  : braintargets
+  void P_ResetActivePlats(void);   // p_plats.c  : activeplats (moving floors)
+  void P_ResetActiveCeilings(void);// p_ceilng.c : activeceilings (crushers, ...)
   void AM_ResetMarks(void);        // am_map.c   : markpoints
   // (DEH support is #if 0'd out in d_deh.c, so its buffers are never allocated
   //  and need no reset.)
@@ -744,6 +755,8 @@ void deinit_doom() {
     P_ResetMapStarts();
     G_ResetBodyQueue();
     P_ResetBrainTargets();
+    P_ResetActivePlats();
+    P_ResetActiveCeilings();
     AM_ResetMarks();
     // Close WAD file handles and free the libc-heap lumpinfo table (~72 KB),
     // neither of which Z_Close() touches -- otherwise they leak every launch.

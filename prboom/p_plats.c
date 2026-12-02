@@ -434,3 +434,10 @@ void P_RemoveAllActivePlats(void)
     activeplats = next;
   }
 }
+
+// The list's nodes come from the zone (free() is Z_Free here), which Z_Close()
+// releases when the game ends; forget them, or the next launch's first level
+// (P_SpawnSpecials -> P_RemoveAllActivePlats) frees them again (use-after-free).
+void P_ResetActivePlats(void) {
+  activeplats = NULL;
+}
