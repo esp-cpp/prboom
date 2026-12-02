@@ -1,3 +1,5 @@
+#include <esp_heap_caps.h>
+#include <sdkconfig.h>
 #include "doom.hpp"
 
 #include "box-emu.hpp"
@@ -451,6 +453,13 @@ extern "C" {
                     .stack_size_bytes = 2048,
                     .priority = 10,
                     .core_id = 1,
+#if CONFIG_IDF_TARGET_ESP32P4
+                    // PSRAM: the P4's internal heap also hands out the LP
+                    // SRAM once the HP SRAM is fragmented, and code runs
+                    // several times slower on a stack there (cached PSRAM is
+                    // as fast as the HP SRAM; on the S3 it is much slower)
+                    .stack_alloc_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT,
+#endif
                 }
             });
         // now start the task
