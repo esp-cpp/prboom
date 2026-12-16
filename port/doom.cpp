@@ -525,6 +525,7 @@ extern "C" {
         static bool last_x = false;
         if (state.x && !last_x) {
             unlock = !unlock;
+            BoxEmu::get().unlocked(unlock); // (the board stops pacing the game while unlocked)
         }
         last_x = state.x;
 
@@ -565,6 +566,7 @@ void init_doom(const std::string& wad_filename, uint8_t *wad_data, size_t wad_da
 
     // reset unlock
     unlock = false;
+    BoxEmu::get().unlocked(false);
 
     // needed for doom.cpp
     channels = (channel_t *)shared_malloc(sizeof(channel_t) * NUM_MIX_CHANNELS);
